@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Record</title>
+<!-- Horror carved font -->
+<link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  height:100vh;
+  background:#000;
+  font-family:'Creepster', cursive;
+  overflow:hidden;
+  color:#ff1a1a;
+}
+
+/* Background smoke flicker */
+body::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url('https://i.imgur.com/4Rpj8yL.png') center/cover no-repeat;
+  opacity:0.15;
+  animation:slowSmoke 60s linear infinite;
+}
+@keyframes slowSmoke{0%{transform:translateY(0);}100%{transform:translateY(-100px);}}
+
+/* Flickering red overlay */
+body::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(50,0,0,0.25);
+  animation:bloodFlicker 8s infinite ease-in-out;
+}
+@keyframes bloodFlicker{
+  0%,100%{opacity:0.24;}
+  50%{opacity:0.32;}
+}
+
+/* Intro overlay */
+.fullscreen{
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  background:#000;
+  transition:opacity 1.5s ease;
+  z-index:1000;
+}
+.fullscreen.hidden{opacity:0;pointer-events:none;}
+.fullscreen p{font-size:22px;color:#aaa;text-align:center;margin:10px 0;}
+
+/* Main panel */
+#mainPanel{display:none;position:relative;width:100%;height:100%;flex-direction:column;justify-content:center;align-items:center;}
+
+.timer{
+  position:absolute;top:40px;text-align:center;color:#ff1a1a;
+  font-size:48px;letter-spacing:4px;text-shadow:0 0 20px rgba(255,26,26,0.9);
+}
+.timer span{display:block;font-size:18px;color:#888;margin-top:6px;letter-spacing:2px;}
+
+.panel{
+  width:500px;padding:40px;text-align:center;
+  background:rgba(0,0,0,0.6);
+  border:1px solid rgba(255,0,0,0.2);
+  backdrop-filter:blur(6px);
+  box-shadow:0 0 120px rgba(255,0,0,0.6);
+  z-index:2;
+}
+
+/* Carved horror heading */
+.panel h1{
+  font-family: 'Creepster', cursive;
+  font-size:64px;
+  letter-spacing:4px;
+  margin-bottom:28px;
+  color:red;
+  text-shadow:
+    2px 2px 0 #000,
+    -2px -2px 0 #000,
+    2px -2px 0 #000,
+    -2px 2px 0 #000,
+    0 0 10px darkred;
+  position:relative;
+  text-align:center;
+}
+
+/* subtle drips for heading */
+.panel h1::after{
+  content:'';
+  position:absolute;
+  width:3px;
+  height:20px;
+  background:red;
+  left:30%;
+  bottom:-10px;
+  animation: dripAnim 1s infinite linear;
+}
+.panel h1::before{
+  content:'';
+  position:absolute;
+  width:3px;
+  height:15px;
+  background:red;
+  left:70%;
+  bottom:-12px;
+  animation: dripAnim 1.3s infinite linear;
+}
+
+/* Inputs and buttons */
+input{
+  width:100%;padding:18px;
+  background:rgba(0,0,0,.85);
+  border:1px solid rgba(255,255,255,.25);
+  color:#fff;font-size:20px;text-align:center;
+}
+input::placeholder{color:#777;}
+
+button{
+  margin-top:18px;width:100%;padding:14px;
+  background:transparent;border:1px solid rgba(255,255,255,.3);
+  color:#fff;letter-spacing:2px;cursor:pointer;font-size:20px;
+}
+button:hover{background:#ff0000;color:#000;transition:0.2s;}
+
+/* Result text with drips */
+.result{
+  font-family: 'Creepster', cursive;
+  font-size:32px;
+  color:red;
+  text-shadow:
+    1px 1px 0 #000,
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    0 0 6px darkred;
+  white-space: pre-line;
+  min-height:120px;
+  position:relative;
+}
+.result::after{
+  content:'';
+  position:absolute;
+  width:3px;
+  height:20px;
+  background:red;
+  left:20%;
+  bottom:-5px;
+  animation:dripAnim 1.2s infinite linear;
+}
+.result::before{
+  content:'';
+  position:absolute;
+  width:2px;
+  height:15px;
+  background:red;
+  left:70%;
+  bottom:-8px;
+  animation:dripAnim 1.5s infinite linear;
+}
+
+/* rules */
+.rules{
+  display:none;font-size:16px;color:#aaa;line-height:1.6;margin-top:18px;
+}
+
+/* fade to black */
+.fade{
+  position:absolute;
+  inset:0;
+  background:black;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 2.5s ease;
+  z-index:10;
+}
+
+@keyframes dripAnim{
+  0%{height:10px;}
+  50%{height:25px;}
+  100%{height:10px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Ambient audio -->
+<audio id="ambientSound" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2023/10/03/audio_4e5e999ff4.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Intro -->
+<div class="fullscreen" id="intro">
+  <h1>⚠ WARNING ⚠</h1>
+  <p>You are about to access forbidden records.</p>
+  <p>All entries are permanent.</p>
+  <p>Proceed at your own risk.</p>
+  <p>Press <strong>ENTER</strong></p>
+</div>
+
+<!-- Main -->
+<div id="mainPanel" style="display:flex;">
+<div class="timer">
+  <div id="countdown">72:00:00</div>
+  <span>TIME REMAINING</span>
+</div>
+
+<div class="panel">
+  <h1>THE RECORD</h1>
+  <input id="nameInput" placeholder="Enter a name">
+  <button onclick="record()">SUBMIT</button>
+
+  <div class="result" id="result"></div>
+
+  <div class="rules" id="rules">
+    <p>• Every name leaves a trace.</p>
+    <p>• Patterns are remembered forever.</p>
+    <p>• The more entries you make...</p>
+    <p>...the clearer the consequences become.</p>
+  </div>
+</div>
+
+<div class="fade" id="fade"></div>
+</div>
+
+<script>
+// Play music on first interaction
+const audio = document.getElementById('ambientSound');
+audio.volume = 0.6;
+function playMusic() {
+    audio.play().catch(()=>{});
+    document.removeEventListener('keydown', playMusic);
+    document.removeEventListener('click', playMusic);
+}
+document.addEventListener('keydown', playMusic);
+document.addEventListener('click', playMusic);
+
+// Start intro on ENTER
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter'){
+    document.getElementById('intro').classList.add('hidden');
+    setTimeout(()=>{
+      document.getElementById('intro').style.display='none';
+      document.getElementById('mainPanel').style.display='flex';
+    },1500);
+  }
+});
+
+// Countdown timer
+let totalSeconds = 72*60*60;
+setInterval(()=>{
+  if(totalSeconds<=0) return;
+  totalSeconds--;
+  let h=String(Math.floor(totalSeconds/3600)).padStart(2,'0');
+  let m=String(Math.floor((totalSeconds%3600)/60)).padStart(2,'0');
+  let s=String(totalSeconds%60).padStart(2,'0');
+  countdown.textContent=`${h}:${m}:${s}`;
+},1000);
+
+// Typing effect
+function typeText(el,text,speed=35){
+  el.innerHTML="";
+  let i=0;
+  const t=setInterval(()=>{
+    el.innerHTML+=text.charAt(i++);
+    if(i>=text.length) clearInterval(t);
+  },speed);
+}
+
+// Traits
+const traits=[
+  "has a lingering dark impression.",
+  "seems to carry the echoes of broken trust.",
+  "draws turmoil like iron to a magnet.",
+  "leaves shadows where light should be.",
+  "harbors silent disquiet beneath calm words.",
+  "patterns suggest motives unspoken.",
+  "shows restlessness in quiet moments.",
+  "weaves hesitation into every choice.",
+  "fails to recognize peace as a refuge.",
+  "balances intent with hidden unrest."
+];
+
+// Record function
+function record(){
+  const name=nameInput.value.trim();
+  if(!name) return;
+  const resEl=document.getElementById("result");
+  const rules=document.getElementById("rules");
+  const fade=document.getElementById("fade");
+
+  let seed=0; for(let c of name) seed+=c.charCodeAt(0);
+  const amount=(seed%450)+50;
+  const trait=traits[seed%traits.length];
+
+  let message=`"${name}" has been recorded.\nBalance: ₱${amount}\n\nObservation: ${trait}`;
+
+  if(name.toLowerCase()==="audrey"||name.toLowerCase()==="death"){
+    message=`"${name}" was already known.\nNo balance required.\n\nObservation: Incomplete.`;
+  }
+
+  typeText(resEl,message);
+  rules.style.display="block";
+
+  setTimeout(()=>fade.style.opacity=1,7000);
+}
+</script>
+</body>
+</html>
